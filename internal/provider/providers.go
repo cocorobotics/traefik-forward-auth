@@ -36,7 +36,7 @@ type User struct {
 type OAuthProvider struct {
 	Resource string `long:"resource" env:"RESOURCE" description:"Optional resource indicator"`
 
-	Config *oauth2.Config
+	Config *oauth2.Config `json:"-"`
 	ctx    context.Context
 }
 
