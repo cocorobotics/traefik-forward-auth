@@ -302,12 +302,8 @@ func (s *Server) AuthCallbackHandler() http.HandlerFunc {
 		}).Info("Successfully generated auth cookie.")
 
 		http.SetCookie(w, MakeJWTCookie(r, token))
-		logger.WithFields(logrus.Fields{
-			"token": token,
-			"user":  user.Email,
-		}).Info("Successfully generated JWT cookie, redirecting user.")
+		logger.WithField("user", user.Email).Info("Successfully generated JWT cookie, redirecting user.")
 
-		logger.WithField("token", token).Debug("Token")
 		// Redirect
 		http.Redirect(w, r, redirect, http.StatusTemporaryRedirect)
 	}
@@ -358,10 +354,7 @@ func (s *Server) authRedirect(logger *logrus.Entry, w http.ResponseWriter, r *ht
 	loginURL := p.GetLoginURL(redirectUri(r), MakeState(r, p, nonce))
 	http.Redirect(w, r, loginURL, http.StatusTemporaryRedirect)
 
-	logger.WithFields(logrus.Fields{
-		"csrf_cookie": csrf,
-		"login_url":   loginURL,
-	}).Debug("Set CSRF cookie and redirected to provider login url")
+	logger.Debug("Set CSRF cookie and redirected to provider login url")
 }
 
 func (s *Server) logger(r *http.Request, handler, rule, msg string) *logrus.Entry {
@@ -377,9 +370,7 @@ func (s *Server) logger(r *http.Request, handler, rule, msg string) *logrus.Entr
 	})
 
 	// Log request
-	logger.WithFields(logrus.Fields{
-		"cookies": r.Cookies(),
-	}).Debug(msg)
+	logger.Debug(msg)
 
 	return logger
 }
